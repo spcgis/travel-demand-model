@@ -37,7 +37,6 @@ const cubeTAZ = new FeatureLayer({
     renderer: boundaryRenderer,
     title: "TAZ Boundary",
     popupEnabled: false,
-    renderer: boundaryRenderer,
     visible: false,
     labelingInfo: [
       {
@@ -81,14 +80,12 @@ async function createRouteRenderer(layer, field) {
         numTypes: -1
     });
 
-    layer.renderer = result.renderer;
-
     return result.renderer;
 }
 
-function routeLabelColor (routeRenderer, routeVar) {
+function routeLabelColor (routeRenderer, whereVar, labelVar = whereVar) {
   const labelingInfo = routeRenderer.uniqueValueInfos.map(info => ({
-    where: `${routeVar} = '${info.value}'`,
+    where: `${whereVar} = '${info.value}'`,
     symbol: {
         type: "text",
         color: info.symbol.color,
@@ -96,9 +93,8 @@ function routeLabelColor (routeRenderer, routeVar) {
         haloSize: 1
     },
     labelExpressionInfo: {
-        expression: `$feature.${routeVar}`
+        expression: `$feature.${labelVar}`
     },
-    deconflictionStrategy: "none",
     maxScale: 0,
     minScale: 250000
   }));
@@ -145,7 +141,6 @@ const Proposed = new FeatureLayer ({
   outFields: ["*"],
   visible: false,
   title: "PRT - Proposed",
-  renderer: corridorRenderer,
   popupEnabled: true,
   popupTemplate: popupTemplate.prt_after
 })
@@ -158,17 +153,24 @@ const routeLayers = [
     { layer: Proposed, field: "route_short_name" }
 ];
 
-// Apply route renderer and matching label colors
-async function applyRouteStyling() {
-
-    await Promise.all(routeLayers.map(async item => {
-        const render = await createRouteRenderer(item.layer, item.field);
-        item.layer.labelingInfo = routeLabelColor(render, item.field);
+// Apply corridor renderer and matching label colors
+async function applyCorridorStyling() {
+  await Promise.all(routeLayers.map(async item => {
+        item.layer.renderer = corridorRenderer;
+        item.layer.labelingInfo = routeLabelColor(corridorRenderer, "Owner", item.field);
     }));
 }
 
-// Run
-await applyRouteStyling();
+applyCorridorStyling();
+
+// Apply route renderer and matching label colors
+async function applyRouteStyling() {
+    await Promise.all(routeLayers.map(async item => {
+        const render = await createRouteRenderer(item.layer, item.field);
+        item.layer.renderer = render;
+        item.layer.labelingInfo = routeLabelColor(render, item.field);
+    }));
+}
 
 // Hide map until layers are displayed
 const layers = [
@@ -226,10 +228,14 @@ corridorFilter.addEventListener("change", (event) => {
   startLoadingScreen();
   const selectedCorridor = event.target.value;
   layers.forEach(layer => {
-    if (selectedCorridor === "all") {
+    if (selectedCorridor === "ALL") {
             layer.definitionExpression = null;
+            applyCorridorStyling();
+            layer.labelingInfo[0].deconflictionStrategy = "static";
         } else {
             layer.definitionExpression = `Owner = ${selectedCorridor}`;
+            applyRouteStyling();
+            layer.labelingInfo[0].deconflictionStrategy = "none";
         }
     });
   Promise.all(

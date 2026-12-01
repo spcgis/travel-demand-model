@@ -384,6 +384,9 @@ export const popupTemplate = {
           },
           {
             fieldName: "Owner",
+          },
+          {
+            fieldName: "Corridor_Name"
           }]
         }]
       },
@@ -407,13 +410,34 @@ export const popupTemplate = {
           },
           {
             fieldName: "Owner",
+          },
+        {
+            fieldName: "Corridor_Name",
           }]
         }]
       },
   prt_before: {
-    title: "{route_short_name} - Feb. 2026"
+    title: "{route_short_name} - Feb. 2026",
+    content: [
+      {
+        type: "fields",
+        fieldInfos: [
+          {
+            fieldName: "Corridor_Name",
+          }
+        ]
+    }]
   },
   prt_after: {
-    title: "{route_short_name} - BLR"
+    title: "{route_short_name} - BLR",
+    content: [
+      {
+        type: "fields",
+        fieldInfos: [
+          {
+            fieldName: "Corridor_Name",
+          }
+        ]
+    }]
   }
 }

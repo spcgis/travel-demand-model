@@ -31,10 +31,41 @@
                 <h2>
                     SPC TDM Transit Coding Comparison
                 </h2>
+                <!-- Route Filters -->
+                <div class="route-filters">
+
+                    <div class="filter-group">
+                        <label for="filterCBEA">CUBE - Current:</label>
+                        <select id="filterCBEA">
+                            <option value="all">All Routes</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="filterCurrent">Feb. 2026 GTFS:</label>
+                        <select id="filterCurrent">
+                            <option value="all">All Routes</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="filterCBEB">CUBE - BLR:</label>
+                        <select id="filterCBEB">
+                            <option value="all">All Routes</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="filterBLR">BLR GTFS:</label>
+                        <select id="filterBLR">
+                            <option value="all">All Routes</option>
+                        </select>
+                    </div>
+                </div>
             </div>
             <!-- Right block: Logos -->
             <div class = "logos">
-                <img src="./assets/SPC_Wht.png" style="height: clamp(25px, 35px, 50px); width: auto;"/>
+                <img src="./assets/SPC_Wht.png" style="height: clamp(50px, 65px, 85px); width: auto;"/>
             </div>
         </div>
         <!-- Lower block: the Map -->

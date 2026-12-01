@@ -248,3 +248,53 @@ corridorFilter.addEventListener("change", (event) => {
     hideLoadingScreen();
   });
 });
+
+// Set up for route filtering
+
+// Function to populate and apply route filters
+async function setupRouteFilter(layer, routeField, dropdownId) {  
+  const dropdown = document.getElementById(dropdownId);
+  // Get unique route values from the layer
+  const routes = new Set();    
+  const result = await layer.queryFeatures({
+    where: "1=1",
+    outFields: [routeField],
+    returnGeometry:false
+  });
+
+  result.features.forEach(feature => {
+    const route = feature.attributes[routeField];
+    routes.add(route);
+  })
+    
+
+    // Sort routes
+    const sortedRoutes = [...routes].sort((a, b) =>
+        String(a).localeCompare(String(b), undefined, { numeric: true })
+    );
+
+    // Populate dropdown
+    sortedRoutes.forEach(route => {
+        const option = document.createElement("option");
+        option.value = route;
+        option.textContent = route;
+        dropdown.appendChild(option);
+    });
+
+    // Apply filter when dropdown changes
+    dropdown.addEventListener("change", function(e) {
+        const selectedRoute = e.target.value;
+        if (selectedRoute === "all") {
+          layer.definitionExpression = null
+        } else {
+          layer.definitionExpression = `${routeField} = '${selectedRoute}'`
+        }
+        
+    });
+
+}
+
+setupRouteFilter(CBEA, "Route", "filterCBEA");
+setupRouteFilter(CBEB, "Route", "filterCBEB");
+setupRouteFilter(Current, "route_short_name", "filterCurrent");
+setupRouteFilter(Proposed, "route_short_name", "filterBLR");

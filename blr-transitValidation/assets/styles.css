@@ -90,6 +90,22 @@ body, html {
     position: relative;
 }
 
+.route-filters {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+    justify-content: space-evenly;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+
 .toggle-arrow {
     position: absolute;
     bottom: -20px; 

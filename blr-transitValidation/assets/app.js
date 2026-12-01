@@ -1,12 +1,14 @@
 // Load resources
-const [FeatureLayer, reactiveUtils] = await $arcgis.import([
+const [FeatureLayer, reactiveUtils, typeRendererCreator] = await $arcgis.import([
     "@arcgis/core/layers/FeatureLayer.js",
-    "@arcgis/core/core/reactiveUtils.js"
+    "@arcgis/core/core/reactiveUtils.js",
+    "@arcgis/core/smartMapping/renderers/type.js"
 ]);
 
 import { 
   boundaryRenderer,
   corridorRenderer,
+  popupTemplate,
   featureURLS
 } from "./utils.js";
 
@@ -34,6 +36,7 @@ const cubeTAZ = new FeatureLayer({
     outFields: "*",
     renderer: boundaryRenderer,
     title: "TAZ Boundary",
+    popupEnabled: false,
     renderer: boundaryRenderer,
     visible: false,
     labelingInfo: [
@@ -66,37 +69,113 @@ corridorRenderer.uniqueValueInfos.forEach(info => {
     corridorSelect.appendChild(option);
 });
 
+// Color each route a different color
+async function createRouteRenderer(layer, field) {
+
+    await layer.load();
+
+    const result = await typeRendererCreator.createRenderer({
+        layer: layer,
+        view: view,
+        field: field,
+        numTypes: -1
+    });
+
+    layer.renderer = result.renderer;
+
+    return result.renderer;
+}
+
+function routeLabelColor (routeRenderer, routeVar) {
+  const labelingInfo = routeRenderer.uniqueValueInfos.map(info => ({
+    where: `${routeVar} = '${info.value}'`,
+    symbol: {
+        type: "text",
+        color: info.symbol.color,
+        haloColor: "white",
+        haloSize: 1
+    },
+    labelExpressionInfo: {
+        expression: `$feature.${routeVar}`
+    },
+    deconflictionStrategy: "none",
+    maxScale: 0,
+    minScale: 250000
+  }));
+  return labelingInfo;
+}
+
 // Get networks
 const CBEA = new FeatureLayer ({
   url: featureURLS.CBEA,
   id: "CBEA",
   outFields: ["*"],
-  visible: false
-})
+  visible: false,
+  title: "CUBE - Current",
+  popupEnabled: true,
+  popupTemplate: popupTemplate.cube_before
+});
+mapElement.map.add(CBEA);
 
 const CBEB = new FeatureLayer ({
   url: featureURLS.CBEB,
   id: "CBEB",
   outFields: ["*"],
-  visible: false
+  visible: false,
+  title: "CUBE - BLR",
+  popupEnabled: true,
+  popupTemplate: popupTemplate.cube_after
 })
+mapElement.map.add(CBEB);
 
 const Current = new FeatureLayer ({
   url: featureURLS.CUR,
   id: "Current",
   outFields: ["*"],
-  visible: false
+  visible: false,
+  title: "PRT - Current",
+  popupEnabled: true,
+  popupTemplate: popupTemplate.prt_before
 })
+mapElement.map.add(Current);
 
 const Proposed = new FeatureLayer ({
   url: featureURLS.BLR,
   id: "BLR",
   outFields: ["*"],
-  visible: false
+  visible: false,
+  title: "PRT - Proposed",
+  renderer: corridorRenderer,
+  popupEnabled: true,
+  popupTemplate: popupTemplate.prt_after
 })
+mapElement.map.add(Proposed);
+
+const routeLayers = [
+    { layer: CBEA, field: "Route" },
+    { layer: CBEB, field: "Route" },
+    { layer: Current, field: "route_short_name" },
+    { layer: Proposed, field: "route_short_name" }
+];
+
+// Apply route renderer and matching label colors
+async function applyRouteStyling() {
+
+    await Promise.all(routeLayers.map(async item => {
+        const render = await createRouteRenderer(item.layer, item.field);
+        item.layer.labelingInfo = routeLabelColor(render, item.field);
+    }));
+}
+
+// Run
+await applyRouteStyling();
 
 // Hide map until layers are displayed
 const layers = [
+  CBEA,
+  CBEB,
+  Current,
+  Proposed
 ];
 Promise.all(
   layers.map(layer =>
@@ -116,76 +195,50 @@ zoneSelector.addEventListener("change", () => {
     cubeTAZ.visible = zoneSelector.checked;
 });
 
-// Attach event listener to zoneSelect
-// const zoneSelector = document.getElementById("zoneSelect");
-// zoneSelector.addEventListener("change", async () => {
-//   const zoneStat = zoneSelector.value;
-//   if (zoneStat === "none") {
-//     joinedLayer.visible = false;
-//   } else {
-//     joinedLayer.visible = true;
-//     const renderer = await applyRenderer(zoneStat, joinedLayer);
-//     joinedLayer.title = zoneSelector.selectedOptions[0].text;
-//     joinedLayer.renderer = renderer;
-//   }
-// });
+// Listener for swipe component
+const arcgisSwipe = document.querySelector("arcgis-swipe");
+await arcgisSwipe.componentOnReady();
+arcgisSwipe.view = view;
 
-// Listener for CUBE selector
-const cubeSelector = document.getElementById("CUBE");
+// Clear existing layers
+arcgisSwipe.startLayers.removeAll();
+arcgisSwipe.endLayers.removeAll();
+
+arcgisSwipe.startLayers.addMany([CBEA, Current]);
+arcgisSwipe.endLayers.addMany([CBEB, Proposed]);
+
+// Listener for network visibility
+const cubeSelector = document.getElementById("cubeDisplay");
 cubeSelector.addEventListener("change", () => {
-    document.getElementById("cubeSelect").style.display = 
-        cubeSelector.checked ? "block" : "none";
-    cubeLink.visible = cubeSelector.checked;
-    cubeNode.visible = cubeSelector.checked;
+    CBEA.visible = cubeSelector.checked;
+    CBEB.visible = cubeSelector.checked;
 });
 
-const cubeScenario = document.querySelector("#cubeSelect select");
-
-async function updateCubeDisplay() {
-  const scenario = cubeScenario.value;
-  const suffix = document.querySelector(
-    'input[name="cubeDisplay"]:checked'
-  ).value;
-  const selectedVal = scenario + suffix;
-
-  if (suffix==="_diff") {
-    // Difference display
-    cubeLink.renderer = createDiffRenderer(selectedVal);
-    cubeLink.where = `${selectedVal} IS NOT NULL`;
-    cubeLink.labelingInfo[0].labelExpressionInfo.expression = `'→ '+Text($feature.${selectedVal})+'%'`; 
-    cubeLink.labelingInfo[1].labelExpressionInfo.expression = `Text($feature.${selectedVal})+'% ←'`;
-    cubeLink.renderer.valueExpressionTitle = "Percent Change";
-  } else {
-    // Network display
-    cubeLink.renderer = cubeRenderer;
-    cubeLink.labelingInfo[0].labelExpressionInfo.expression = `'→ '+Text($feature.${selectedVal}, '#,###')`;
-    cubeLink.labelingInfo[1].labelExpressionInfo.expression = `Text($feature.${selectedVal}, '#,###'+' ←')`;
-    cubeLink.renderer.valueExpressionTitle = "Functional Class";
-
-  }
-}
-
-cubeScenario.addEventListener("change", updateCubeDisplay);
-
-const cubeDisplayRadios = document.querySelectorAll(
-  'input[name="cubeDisplay"]'
-);
-cubeDisplayRadios.forEach(radio => {
-    radio.addEventListener("change", updateCubeDisplay);
+const gtfsSelector = document.getElementById("gtfsDisplay");
+gtfsSelector.addEventListener("change", () => {
+    Current.visible = gtfsSelector.checked;
+    Proposed.visible = gtfsSelector.checked;
 });
 
-// Listener for other networks
-const pennDOTSelector = document.getElementById("PennDOT");
-pennDOTSelector.addEventListener("change", () => {
-    pennDotLink.visible = pennDOTSelector.checked;
-    pennDot_node.visible = pennDOTSelector.checked;
+// Listener for corridor filtering
+const corridorFilter = document.getElementById("corridorSelect");
+corridorFilter.addEventListener("change", (event) => {
+  startLoadingScreen();
+  const selectedCorridor = event.target.value;
+  layers.forEach(layer => {
+    if (selectedCorridor === "all") {
+            layer.definitionExpression = null;
+        } else {
+            layer.definitionExpression = `Owner = ${selectedCorridor}`;
+        }
+    });
+  Promise.all(
+  layers.map(layer =>
+      view.whenLayerView(layer).then(layerView =>
+        reactiveUtils.whenOnce(() => !layerView.updating)
+      )
+    )
+  ).then(() => {
+    hideLoadingScreen();
+  });
 });
-
-const stlSelector = document.getElementById("Streetlight");
-stlSelector.addEventListener("change", () => {
-    streetlight.visible = stlSelector.checked;
-    streetlight_node.visible = stlSelector.checked;
-});
-
-
-hideLoadingScreen();

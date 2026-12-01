@@ -39,6 +39,8 @@
         </div>
         <!-- Lower block: the Map -->
         <arcgis-map id="map" basemap="gray-vector" center="-79.995888,40.440624" zoom="12" popup-component-enabled="true">
+            <!--Enable swipe-->
+            <arcgis-swipe></arcgis-swipe>
             <!--The filter-->
             <div slot="top-right" id="filterContainer">
                 <div style="margin-bottom: 10px;">
@@ -49,11 +51,11 @@
                 </div>
                 <label>Display:</label><br>
                 <label>
-                    <input type="checkbox" name="cubeDisplay" checked>
+                    <input type="checkbox" id="cubeDisplay">
                     CUBE Transit Network
                 </label><br>
                 <label>
-                    <input type="checkbox" name="gtfsDisplay" checked>
+                    <input type="checkbox" id="gtfsDisplay">
                     PRT's GTFS
                 </label><br>
                 <label>
@@ -62,12 +64,8 @@
                 </label>
                 </div>
             </div> 
-            <!--Enable swipe-->
-            <arcgis-swipe position="50"></arcgis-swipe>
-            <!--The legend-->
-            <arcgis-expand slot="bottom-left" expanded>
-                <arcgis-legend></arcgis-legend>
-            </arcgis-expand>
+            <!--Enable popup-->
+            <arcgis-popup slot="popup" default-popup-template-enabled="false"></arcgis-popup>
         </arcgis-map>
     </div>
     <script>    

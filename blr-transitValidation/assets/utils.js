@@ -1,19 +1,12 @@
 // Base URL
-const baseURL = "https://services3.arcgis.com/MV5wh5WkCMqlwISp/arcgis/rest/services/BLR_Validation/FeatureServer"
+const baseURL = "https://services3.arcgis.com/MV5wh5WkCMqlwISp/arcgis/rest/services/BLR_Validation/FeatureServer/"
 export const featureURLS = {
   "ZoneLayer": "https://services3.arcgis.com/MV5wh5WkCMqlwISp/ArcGIS/rest/services/FifthForbes_ThruTrips/FeatureServer/0",
-  "CBEB": baseURL + "0",
-  "BLR": baseURL + "1",
-  "CBEA": baseURL + "2",
-  "CUR": baseURL + "3",
-  "TABLE_CUR": baseURL + "4",
-  "TABLE_BLR": baseURL +"5"
+  "CBEA": baseURL + "0",
+  "CUR": baseURL + "1",
+  "CBEB": baseURL + "2",
+  "BLR": baseURL + "3",
 }
-
-// RENDERER
-const [colorRendererCreator] = await $arcgis.import([
-    "@arcgis/core/smartMapping/renderers/color.js",
-]);
 
 const zoneOutline = { color: [0, 0, 0], width: 0.25 } // Black outline
 
@@ -26,9 +19,10 @@ export const boundaryRenderer = {
     }
 };
 
+// unused renderer but uniqueValueInfos used to populate corridor selection
 export const corridorRenderer = {  
   type: "unique-value",
-  field: "Corridor_Name",
+  field: "Owner",
   legendOptions: {
     title: "Corridor"
   },
@@ -235,7 +229,7 @@ export const corridorRenderer = {
         "value": 45,
         "symbol": {
             "type": "simple-line",
-            "color": [255, 249, 236, 0.7],
+            "color": [73, 64, 230, 0.7],
             "width": 1
         },
         "label": "Bigelow Blvd."
@@ -244,7 +238,7 @@ export const corridorRenderer = {
         "value": 46,
         "symbol": {
             "type": "simple-line",
-            "color": [255, 255, 255, 0.7],
+            "color": [227, 64, 230, 0.7],
             "width": 1
         },
         "label": "Hill Dist./Centre Ave."
@@ -288,11 +282,8 @@ export const corridorRenderer = {
 ]};
 
 export const popupTemplate = {
-  zone: {
-    title: "Zone: {zone}"
-  },
-  cube: {
-    title: "{Route}",
+  cube_before: {
+    title: "{Route} - CBEA",
     content: [
       {
         type: "fields",
@@ -314,7 +305,33 @@ export const popupTemplate = {
           }]
         }]
       },
-  prt: {
-    title: "{route_short_name}"
+ cube_after: {
+    title: "{Route} - CBEB",
+    content: [
+      {
+        type: "fields",
+        fieldInfos: [
+          {
+            fieldName: "AM_Peak",
+          },
+          {
+            fieldName: "Midday_Off_Peak",
+          },
+          {
+            fieldName: "PM_Peak",
+          },
+          {
+            fieldName: "Mode",
+          },
+          {
+            fieldName: "Owner",
+          }]
+        }]
+      },
+  prt_before: {
+    title: "{route_short_name} - Feb. 2026"
+  },
+  prt_after: {
+    title: "{route_short_name} - BLR"
   }
 }

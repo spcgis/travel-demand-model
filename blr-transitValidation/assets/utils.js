@@ -278,7 +278,89 @@ export const corridorRenderer = {
             "width": 1
         },
         "label": "PAAC- Other / Extra"
+    },
+    {
+        "value": 61,
+        "symbol": {
+            "type": "simple-line",
+            "color": [146, 165, 34, 0.7],
+            "width": 1
+        },
+        "label": "Westmoreland County Transit"
+    },
+    {
+        "value": 63,
+        "symbol": {
+            "type": "simple-line",
+            "color": [10, 17, 45, 0.7],
+            "width": 1
+        },
+        "label": "Beaver County Transit"
+    },
+    {
+        "value": 64,
+        "symbol": {
+            "type": "simple-line",
+            "color": [164, 90, 188, 0.7],
+            "width": 1
+        },
+        "label": "Washington City Transit"
+    },
+    {
+        "value": 65,
+        "symbol": {
+            "type": "simple-line",
+            "color": [51, 196, 162, 0.7],
+            "width": 1
+        },
+        "label": "Mid-Mon Valley Transit"
+    },
+    {
+        "value": 66,
+        "symbol": {
+            "type": "simple-line",
+            "color": [59, 81, 86, 0.7],
+            "width": 1
+        },
+        "label": "New Castle Transit"
+    },
+    {
+        "value": 67,
+        "symbol": {
+            "type": "simple-line",
+            "color": [145, 209, 242, 0.7],
+            "width": 1
+        },
+        "label": "Butler Transit"
+    },
+    {
+        "value": 68,
+        "symbol": {
+            "type": "simple-line",
+            "color": [75, 112, 40, 0.7],
+            "width": 1
+        },
+        "label": "Mid-County Transit_Kittanning"
+    },
+    {
+        "value": 69,
+        "symbol": {
+            "type": "simple-line",
+            "color": [247, 234, 0, 0.7],
+            "width": 1
+        },
+        "label": "Indiana County Transit"
+    },
+    {
+        "value": 70,
+        "symbol": {
+            "type": "simple-line",
+            "color": [30, 17, 28, 0.7],
+            "width": 1
+        },
+        "label": "Fayette Area Coordinated Transit"
     }
+
 ]};
 
 export const popupTemplate = {

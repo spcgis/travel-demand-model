@@ -231,11 +231,19 @@ corridorFilter.addEventListener("change", (event) => {
     if (selectedCorridor === "ALL") {
             layer.definitionExpression = null;
             applyCorridorStyling();
-            layer.labelingInfo[0].deconflictionStrategy = "static";
+            try {
+              layer.labelingInfo[0].deconflictionStrategy = "static";
+            } catch (error) {
+              console.log(error.message);
+            }
         } else {
             layer.definitionExpression = `Owner = ${selectedCorridor}`;
             applyRouteStyling();
-            layer.labelingInfo[0].deconflictionStrategy = "none";
+            try {
+              layer.labelingInfo[0].deconflictionStrategy = "none";
+            } catch (error) {
+              console.log(error.message);
+            }
         }
     });
   Promise.all(
@@ -266,31 +274,25 @@ async function setupRouteFilter(layer, routeField, dropdownId) {
     const route = feature.attributes[routeField];
     routes.add(route);
   })
-    
 
-    // Sort routes
-    const sortedRoutes = [...routes].sort((a, b) =>
-        String(a).localeCompare(String(b), undefined, { numeric: true })
-    );
+  // Populate dropdown
+  routes.forEach(route => {
+      const option = document.createElement("option");
+      option.value = route;
+      option.textContent = route;
+      dropdown.appendChild(option);
+  });
 
-    // Populate dropdown
-    sortedRoutes.forEach(route => {
-        const option = document.createElement("option");
-        option.value = route;
-        option.textContent = route;
-        dropdown.appendChild(option);
-    });
-
-    // Apply filter when dropdown changes
-    dropdown.addEventListener("change", function(e) {
-        const selectedRoute = e.target.value;
-        if (selectedRoute === "all") {
-          layer.definitionExpression = null
-        } else {
-          layer.definitionExpression = `${routeField} = '${selectedRoute}'`
-        }
-        
-    });
+  // Apply filter when dropdown changes
+  dropdown.addEventListener("change", function(e) {
+      const selectedRoute = e.target.value;
+      if (selectedRoute === "all") {
+        layer.definitionExpression = null
+      } else {
+        layer.definitionExpression = `${routeField} = '${selectedRoute}'`
+      }
+      
+  });
 
 }
 

@@ -1,0 +1,320 @@
+// Base URL
+const baseURL = "https://services3.arcgis.com/MV5wh5WkCMqlwISp/arcgis/rest/services/BLR_Validation/FeatureServer"
+export const featureURLS = {
+  "ZoneLayer": "https://services3.arcgis.com/MV5wh5WkCMqlwISp/ArcGIS/rest/services/FifthForbes_ThruTrips/FeatureServer/0",
+  "CBEB": baseURL + "0",
+  "BLR": baseURL + "1",
+  "CBEA": baseURL + "2",
+  "CUR": baseURL + "3",
+  "TABLE_CUR": baseURL + "4",
+  "TABLE_BLR": baseURL +"5"
+}
+
+// RENDERER
+const [colorRendererCreator] = await $arcgis.import([
+    "@arcgis/core/smartMapping/renderers/color.js",
+]);
+
+const zoneOutline = { color: [0, 0, 0], width: 0.25 } // Black outline
+
+export const boundaryRenderer = {
+    type: "simple",
+    symbol: {
+        type: "simple-fill",
+        color: [255, 255, 255, 0], // Transparent white 
+        outline: zoneOutline
+    }
+};
+
+export const corridorRenderer = {  
+  type: "unique-value",
+  field: "Corridor_Name",
+  legendOptions: {
+    title: "Corridor"
+  },
+  uniqueValueInfos: [
+    {
+        "value": 11,
+        "symbol": {
+            "type": "simple-line",
+            "color": [16, 20, 44, 0.7],
+            "width": 1
+        },
+        "label": "Allegheny Valley"
+    },
+    {
+        "value": 12,
+        "symbol": {
+            "type": "simple-line",
+            "color": [12, 33, 54, 0.7],
+            "width": 1
+        },
+        "label": "North Hills"
+    },
+    {
+        "value": 13,
+        "symbol": {
+            "type": "simple-line",
+            "color": [12, 46, 58, 0.7],
+            "width": 1
+        },
+        "label": "I-279 HOV lanes"
+    },
+    {
+        "value": 14,
+        "symbol": {
+            "type": "simple-line",
+            "color": [14, 58, 60, 0.7],
+            "width": 1
+        },
+        "label": "Ohio Valley"
+    },
+    {
+        "value": 21,
+        "symbol": {
+            "type": "simple-line",
+            "color": [17, 70, 58, 0.7],
+            "width": 1
+        },
+        "label": "West End/Carnegie"
+    },
+    {
+        "value": 22,
+        "symbol": {
+            "type": "simple-line",
+            "color": [28, 82, 43, 0.7],
+            "width": 1
+        },
+        "label": "Banksville/Greentree"
+    },
+    {
+        "value": 23,
+        "symbol": {
+            "type": "simple-line",
+            "color": [66, 88, 8, 0.7],
+            "width": 1
+        },
+        "label": "South Hills Rail"
+    },
+    {
+        "value": 24,
+        "symbol": {
+            "type": "simple-line",
+            "color": [102, 90, 0, 0.7],
+            "width": 1
+        },
+        "label": "Airport Area"
+    },
+    {
+        "value": 25,
+        "symbol": {
+            "type": "simple-line",
+            "color": [133, 89, 0, 0.7],
+            "width": 1
+        },
+        "label": "West Liberty Ave."
+    },
+    {
+        "value": 26,
+        "symbol": {
+            "type": "simple-line",
+            "color": [171, 78, 0, 0.7],
+            "width": 1
+        },
+        "label": "Mt.Wash.Hilltop"
+    },
+    {
+        "value": 27,
+        "symbol": {
+            "type": "simple-line",
+            "color": [223, 0, 36, 0.7],
+            "width": 1
+        },
+        "label": "Saw Mill/S.Busway"
+    },
+    {
+        "value": 28,
+        "symbol": {
+            "type": "simple-line",
+            "color": [232, 0, 123, 0.7],
+            "width": 1
+        },
+        "label": "South Side"
+    },
+    {
+        "value": 29,
+        "symbol": {
+            "type": "simple-line",
+            "color": [233, 0, 202, 0.7],
+            "width": 1
+        },
+        "label": "Inclines"
+    },
+    {
+        "value": 31,
+        "symbol": {
+            "type": "simple-line",
+            "color": [196, 92, 255, 0.7],
+            "width": 1
+        },
+        "label": "Second Ave."
+    },
+    {
+        "value": 32,
+        "symbol": {
+            "type": "simple-line",
+            "color": [154, 143, 255, 0.7],
+            "width": 1
+        },
+        "label": "Mon.Valley Express"
+    },
+    {
+        "value": 33,
+        "symbol": {
+            "type": "simple-line",
+            "color": [123, 171, 255, 0.7],
+            "width": 1
+        },
+        "label": "Homestead Local/Exp."
+    },
+    {
+        "value": 34,
+        "symbol": {
+            "type": "simple-line",
+            "color": [84, 195, 255, 0.7],
+            "width": 1
+        },
+        "label": "McKeesport Local"
+    },
+    {
+        "value": 35,
+        "symbol": {
+            "type": "simple-line",
+            "color": [0, 217, 244, 0.7],
+            "width": 1
+        },
+        "label": "Monroeville/E.Pgh"
+    },
+    {
+        "value": 41,
+        "symbol": {
+            "type": "simple-line",
+            "color": [0, 235, 219, 0.7],
+            "width": 1
+        },
+        "label": "Fifth Ave."
+    },
+    {
+        "value": 42,
+        "symbol": {
+            "type": "simple-line",
+            "color": [0, 254, 172, 0.7],
+            "width": 1
+        },
+        "label": "Forbes Ave./Sq.Hill"
+    },
+    {
+        "value": 43,
+        "symbol": {
+            "type": "simple-line",
+            "color": [165, 255, 117, 0.7],
+            "width": 1
+        },
+        "label": "E.Suburb/Blvd.Allies"
+    },
+    {
+        "value": 44,
+        "symbol": {
+            "type": "simple-line",
+            "color": [245, 249, 0, 0.7],
+            "width": 1
+        },
+        "label": "East Busway"
+    },
+    {
+        "value": 45,
+        "symbol": {
+            "type": "simple-line",
+            "color": [255, 249, 236, 0.7],
+            "width": 1
+        },
+        "label": "Bigelow Blvd."
+    },
+    {
+        "value": 46,
+        "symbol": {
+            "type": "simple-line",
+            "color": [255, 255, 255, 0.7],
+            "width": 1
+        },
+        "label": "Hill Dist./Centre Ave."
+    },
+    {
+        "value": 47,
+        "symbol": {
+            "type": "simple-line",
+            "color": [42, 120, 156, 0.7],
+            "width": 1
+        },
+        "label": "Butler St./E.Liberty"
+    },
+    {
+        "value": 48,
+        "symbol": {
+            "type": "simple-line",
+            "color": [235, 96, 128, 0.7],
+            "width": 1
+        },
+        "label": "Homewood/Penn/Liberty"
+    },
+    {
+        "value": 49,
+        "symbol": {
+            "type": "simple-line",
+            "color": [197, 179, 49, 0.7],
+            "width": 1
+        },
+        "label": "BRT/University Lines/PRTX"
+    },
+    {
+        "value": 51,
+        "symbol": {
+            "type": "simple-line",
+            "color": [97, 221, 118, 0.7],
+            "width": 1
+        },
+        "label": "PAAC- Other / Extra"
+    }
+]};
+
+export const popupTemplate = {
+  zone: {
+    title: "Zone: {zone}"
+  },
+  cube: {
+    title: "{Route}",
+    content: [
+      {
+        type: "fields",
+        fieldInfos: [
+          {
+            fieldName: "AM_Peak",
+          },
+          {
+            fieldName: "Midday_Off_Peak",
+          },
+          {
+            fieldName: "PM_Peak",
+          },
+          {
+            fieldName: "Mode",
+          },
+          {
+            fieldName: "Owner",
+          }]
+        }]
+      },
+  prt: {
+    title: "{route_short_name}"
+  }
+}

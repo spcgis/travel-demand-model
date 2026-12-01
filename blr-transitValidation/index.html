@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1, maximum-scale=1, user-scalable=no">
+    <title>SPC OD Tool</title>
+    <link rel="stylesheet" 
+        href="https://js.arcgis.com/5.1/esri/themes/light/main.css">
+    <link rel="stylesheet" 
+        href="./assets/styles.css">
+    <script type="module" 
+        src="https://js.arcgis.com/5.1/"></script>
+    <script type="module" 
+        src="./assets/app.js"></script>
+</head>
+<body>
+    <div class = "container">
+        <!-- Loading screen -->
+        <div id="loading-screen">
+            <div class="loading-content">
+            <div class="spinner"></div>
+            <h2>Loading application...</h2>
+            <p id="loading-status">Initializing map</p>
+            </div>
+        </div>
+        <!-- Upper block: Container of GUI -->
+        <div class = "header-container">
+            <button id="toggleHeader" class="toggle-arrow">▲</button>
+            <!-- Left block: Header content -->
+            <div class = "main-header">
+                <h2>
+                    SPC TDM Transit Coding Comparison
+                </h2>
+            </div>
+            <!-- Right block: Logos -->
+            <div class = "logos">
+                <img src="./assets/SPC_Wht.png" style="height: clamp(25px, 35px, 50px); width: auto;"/>
+            </div>
+        </div>
+        <!-- Lower block: the Map -->
+        <arcgis-map id="map" basemap="gray-vector" center="-79.995888,40.440624" zoom="12" popup-component-enabled="true">
+            <!--The filter-->
+            <div slot="top-right" id="filterContainer">
+                <div style="margin-bottom: 10px;">
+                    <label for="corridorSelect">Corridor:</label></br>
+                    <select id="corridorSelect" style="border: 1px solid #ccc">
+                        <option value="ALL">All routes</option>
+                    </select>
+                </div>
+                <label>Display:</label><br>
+                <label>
+                    <input type="checkbox" name="cubeDisplay" checked>
+                    CUBE Transit Network
+                </label><br>
+                <label>
+                    <input type="checkbox" name="gtfsDisplay" checked>
+                    PRT's GTFS
+                </label><br>
+                <label>
+                    <input type="checkbox" id="zoneDisplay">
+                    CUBE Zone
+                </label>
+                </div>
+            </div> 
+            <!--Enable swipe-->
+            <arcgis-swipe position="50"></arcgis-swipe>
+            <!--The legend-->
+            <arcgis-expand slot="bottom-left" expanded>
+                <arcgis-legend></arcgis-legend>
+            </arcgis-expand>
+        </arcgis-map>
+    </div>
+    <script>    
+    // Configure the expansion arrow
+    document.addEventListener("DOMContentLoaded", () => {
+        const header = document.querySelector(".header-container");
+        const btn = document.getElementById("toggleHeader");
+
+        btn.addEventListener("click", () => {
+            header.classList.toggle("header-collapsed");
+
+            // Update arrow direction
+            btn.textContent = header.classList.contains("header-collapsed") ? "▼" : "▲";
+        });
+    });
+    </script>
+</body>
+</html>

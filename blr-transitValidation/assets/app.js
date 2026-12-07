@@ -250,10 +250,41 @@ async function setupRouteFilter(layer, dropdownId, proposedLayer) {
     routes.add(route);
   })
 
-  // Sort routes
-  const sortedRoutes = Array.from(routes).sort((a, b) =>
-      String(a).localeCompare(String(b), undefined, { numeric: true })
-  );
+  // Sort routes: PAAC routes first, then alphabetically/numerically
+  const routesToEnd = [
+    "PAACBLUE",
+    "PAACRED",
+    "PAACSILVER",
+    "PAACMON-IN",
+    "PAACDUQ-IN"
+];
+
+const sortedRoutes = Array.from(routes).sort((a, b) => {
+    const routeA = String(a);
+    const routeB = String(b);
+
+    const indexA = routesToEnd.indexOf(routeA);
+    const indexB = routesToEnd.indexOf(routeB);
+
+    const isPAACA = routeA.startsWith("PAAC");
+    const isPAACB = routeB.startsWith("PAAC");
+
+    // Group 1: Other PAAC routes
+    if (isPAACA && !isPAACB) return -1;
+    if (!isPAACA && isPAACB) return 1;
+
+    // Group 2: Specified PAAC routes
+    if (indexA !== -1 && indexB === -1) return 1;
+    if (indexA === -1 && indexB !== -1) return -1;
+
+    // Preserve specified route order
+    if (indexA !== -1 && indexB !== -1) {
+        return indexA - indexB;
+    }
+
+    // Group 1 and Group 3 alphabetical/numerical sorting
+    return routeA.localeCompare(routeB, undefined, { numeric: false });
+});
 
   // Populate dropdown
   sortedRoutes.forEach(route => {

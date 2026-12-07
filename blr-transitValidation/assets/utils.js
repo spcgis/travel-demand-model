@@ -6,6 +6,10 @@ export const featureURLS = {
   "CUR": baseURL + "1",
   "CBEB": baseURL + "2",
   "BLR": baseURL + "3",
+  "EAStops": baseURL + "4",
+  "currentStops":baseURL + "5",
+  "EBStops": baseURL + "6",
+  "proposedStops": baseURL + "7"
 }
 
 const zoneOutline = { color: [0, 0, 0], width: 0.25 } // Black outline
@@ -19,13 +23,90 @@ export const boundaryRenderer = {
     }
 };
 
-// unused renderer but uniqueValueInfos used to populate corridor selection
+// Individual route renderer
+export const routeRenderer = {
+    cube: {
+        type: "simple",
+        symbol: {
+            type: "simple-line",
+            color: [177, 34, 59, 0.7],
+            width: 2,
+            style: "solid"
+        }
+    },
+    prt: {
+        type: "simple",
+        symbol: {
+            type: "simple-line",
+            color: [9, 0, 136, 0.7],
+            width: 2,
+            style: "solid"
+        }
+    }
+}
+
+// Route labeling
+export const routeLabel = {
+    cube: [
+      {
+        symbol: {
+          type: "text",
+          color: [177, 34, 59, 0.7],
+          haloColor: "white",
+          haloSize: 1
+        },
+        labelExpressionInfo: {
+          expression: "$feature.Route"
+        },
+        maxScale: 0,
+        minScale: 250000,
+        deconflictionStrategy: "none"
+      }
+    ],
+    prt: [
+      {
+        symbol: {
+          type: "text",
+          color: [9, 0, 136, 0.7],
+          haloColor: "white",
+          haloSize: 1
+        },
+        labelExpressionInfo: {
+          expression: "$feature.GTFS"
+        },
+        maxScale: 0,
+        minScale: 250000,
+        deconflictionStrategy: "none"
+      }
+    ]
+}
+
+// Stop node renderer
+export const stopRenderer = {
+    cube: {
+        type: "simple",
+        symbol: {
+            type: "simple-line",
+            color: [0, 0, 0, 0.7], // black
+            width: 2,
+            style: "solid"
+        }
+    },
+    prt: {
+        type: "simple",
+        symbol: {
+            type: "simple-line",
+            color: [139, 64, 0, 0.7], //orange
+            width: 2,
+            style: "solid"
+        }
+    }
+}
+
+// Corridor renderer 
 export const corridorRenderer = {  
   type: "unique-value",
   field: "Owner",
-  legendOptions: {
-    title: "Corridor"
-  },
   uniqueValueInfos: [
     {
         "value": 11,
@@ -390,6 +471,9 @@ export const popupTemplate = {
           }]
         }]
       },
+ cube_stop_before: {
+    title: "Node {N} - Before"
+ },
  cube_after: {
     title: "{Route} - CBEB",
     content: [
@@ -411,11 +495,14 @@ export const popupTemplate = {
           {
             fieldName: "Owner",
           },
-        {
-            fieldName: "Corridor_Name",
+          {
+            fieldName: "Corridor_Name"
           }]
         }]
       },
+ cube_stop_after: {
+    title: "Node {N} - After"
+  },
   prt_before: {
     title: "{route_short_name} - Feb. 2026",
     content: [
@@ -423,10 +510,28 @@ export const popupTemplate = {
         type: "fields",
         fieldInfos: [
           {
-            fieldName: "Corridor_Name",
+            fieldName: "Corridor_Name"
           }
         ]
     }]
+  },
+  prt_stop_before: {
+    title: "{stop_name} - Feb.2026",
+    content: [
+        {
+            type: "fields",
+            fieldInfos: [
+                {
+                    fieldName: "stop_id",
+                    label: "Stop ID"
+                },
+                {
+                    fieldName: "stop_name",
+                    label: "Stop Name"
+                }
+            ]
+        }
+    ]
   },
   prt_after: {
     title: "{route_short_name} - BLR",
@@ -435,9 +540,27 @@ export const popupTemplate = {
         type: "fields",
         fieldInfos: [
           {
-            fieldName: "Corridor_Name",
+            fieldName: "Corridor_Name"
           }
         ]
     }]
+  },
+  prt_stop_after: {
+    title: "{stop_name} - BLR",
+    content: [
+        {
+            type: "fields",
+            fieldInfos: [
+                {
+                    fieldName: "stop_id",
+                    label: "Stop ID"
+                },
+                {
+                    fieldName: "stop_name",
+                    label: "Stop Name"
+                }
+            ]
+        }
+    ]
   }
 }

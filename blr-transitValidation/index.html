@@ -31,39 +31,6 @@
                 <h2>
                     SPC TDM Transit Coding Comparison
                 </h2>
-                <p style="margin-left: 15px;"><b>Note:</b> Always apply the corridor filter first before attempting to filter by individual route. 
-                    Information on the equivalences between current and BLR routes is <a href="https://engage.rideprt.org/buslineredesign/BLR-finaldraft-findmyroute" target="_blank" rel="noopener noreferrer" style="color: white;">here</a>.</p>
-                <!-- Route Filters -->
-                <div class="route-filters">
-
-                    <div class="filter-group">
-                        <label for="filterCBEA">CUBE - Current:</label>
-                        <select id="filterCBEA">
-                            <option value="all">All Routes</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="filterCurrent">Feb. 2026 GTFS:</label>
-                        <select id="filterCurrent">
-                            <option value="all">All Routes</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="filterCBEB">CUBE - BLR:</label>
-                        <select id="filterCBEB">
-                            <option value="all">All Routes</option>
-                        </select>
-                    </div>
-
-                    <div class="filter-group">
-                        <label for="filterBLR">BLR GTFS:</label>
-                        <select id="filterBLR">
-                            <option value="all">All Routes</option>
-                        </select>
-                    </div>
-                </div>
             </div>
             <!-- Right block: Logos -->
             <div class = "logos">
@@ -76,9 +43,29 @@
             <arcgis-swipe></arcgis-swipe>
             <!--The filter-->
             <div slot="top-right" id="filterContainer">
-                <div style="margin-bottom: 10px;">
-                    <label for="corridorSelect">Corridor:</label></br>
-                    <select id="corridorSelect" style="border: 1px solid #ccc">
+                <!--Radio selector-->
+                <label>Filter:</label><br>
+                <label>
+                    <input type="radio" id="corridorSelect" checked>
+                    By Corridor
+                </label>
+                <label>
+                    <input type="radio" id="routeSelect">
+                    By Route
+                </label><br>
+                <!--Route filters-->
+                <div id="routeFilterDisplay" style="margin-bottom: 10px; display:none;">
+                    <label for="filterCurrent">Current:</label>
+                        <select id="filterCurrent"></select>
+                    <p id="equivalentBLR" style="margin: 5px 0px 5px 0px; font-size: small;"></p>
+                    <label for="filterProposed">BLR:</label>
+                        <select id="filterProposed"></select>
+                    <p id="equivalentCurrent" style="margin: 5px 0px 5px 0px; font-size: small;"></p>
+                </div>
+                 <!--Corridor filter-->
+                <div id="corridorFilterDisplay" style="margin-bottom: 10px;">
+                    <label for="corridorFilter">Corridor:</label></br>
+                    <select id="corridorFilter" style="border: 1px solid #ccc">
                         <option value="ALL">All corridors</option>
                     </select>
                 </div>
@@ -95,7 +82,6 @@
                     <input type="checkbox" id="zoneDisplay">
                     CUBE Zone
                 </label>
-                </div>
             </div> 
             <!--Enable popup-->
             <arcgis-popup slot="popup" default-popup-template-enabled="false"></arcgis-popup>

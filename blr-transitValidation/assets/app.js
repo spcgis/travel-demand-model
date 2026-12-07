@@ -8,6 +8,8 @@ const [FeatureLayer, reactiveUtils, typeRendererCreator] = await $arcgis.import(
 import { 
   boundaryRenderer,
   corridorRenderer,
+  routeRenderer,
+  routeLabel,
   popupTemplate,
   featureURLS
 } from "./utils.js";
@@ -55,18 +57,6 @@ const cubeTAZ = new FeatureLayer({
     ]
 });
 mapElement.map.add(cubeTAZ);
-
-// Add element to the corridor selector
-const corridorSelect = document.getElementById("corridorSelect");
-
-corridorRenderer.uniqueValueInfos.forEach(info => {
-    const option = document.createElement("option");
-
-    option.value = info.value;
-    option.textContent = info.label;
-
-    corridorSelect.appendChild(option);
-});
 
 // Color each route a different color
 async function createRouteRenderer(layer, field) {
@@ -147,10 +137,10 @@ const Proposed = new FeatureLayer ({
 mapElement.map.add(Proposed);
 
 const routeLayers = [
-    { layer: CBEA, field: "Route" },
-    { layer: CBEB, field: "Route" },
-    { layer: Current, field: "route_short_name" },
-    { layer: Proposed, field: "route_short_name" }
+    { layer: CBEA, field: "Route"},
+    { layer: CBEB, field: "Route"},
+    { layer: Current, field: "GTFS"},
+    { layer: Proposed, field: "GTFS"}
 ];
 
 // Apply corridor renderer and matching label colors
@@ -158,17 +148,26 @@ async function applyCorridorStyling() {
   await Promise.all(routeLayers.map(async item => {
         item.layer.renderer = corridorRenderer;
         item.layer.labelingInfo = routeLabelColor(corridorRenderer, "Owner", item.field);
+        item.layer.labelingInfo[0].deconflictionStrategy = "static";
     }));
 }
 
 applyCorridorStyling();
 
 // Apply route renderer and matching label colors
+
+const renderers = {};
+
+await Promise.all(routeLayers.map(async item => {
+  renderers[item.layer.title] = await createRouteRenderer(item.layer, item.field);
+}));
+
 async function applyRouteStyling() {
     await Promise.all(routeLayers.map(async item => {
-        const render = await createRouteRenderer(item.layer, item.field);
-        item.layer.renderer = render;
-        item.layer.labelingInfo = routeLabelColor(render, item.field);
+      const render = renderers[item.layer.title];
+      item.layer.renderer = render;
+      item.layer.labelingInfo = routeLabelColor(render, item.field);
+      item.layer.labelingInfo[0].deconflictionStrategy = "none";
     }));
 }
 
@@ -179,6 +178,7 @@ const layers = [
   Current,
   Proposed
 ];
+
 Promise.all(
   layers.map(layer =>
     view.whenLayerView(layer).then(layerView =>
@@ -202,7 +202,6 @@ const arcgisSwipe = document.querySelector("arcgis-swipe");
 await arcgisSwipe.componentOnReady();
 arcgisSwipe.view = view;
 
-// Clear existing layers
 arcgisSwipe.startLayers.removeAll();
 arcgisSwipe.endLayers.removeAll();
 
@@ -222,8 +221,124 @@ gtfsSelector.addEventListener("change", () => {
     Proposed.visible = gtfsSelector.checked;
 });
 
-// Listener for corridor filtering
-const corridorFilter = document.getElementById("corridorSelect");
+// Add element to the corridor selector
+const corridorFilter = document.getElementById("corridorFilter");
+corridorRenderer.uniqueValueInfos
+  .sort((a, b) => a.label.localeCompare(b.label, undefined, { numeric: true }))
+  .forEach(info => {
+      const option = document.createElement("option");
+      option.value = info.value;
+      option.textContent = info.label;
+      corridorFilter.appendChild(option);
+});
+
+
+// Add element to the routes selector
+async function setupRouteFilter(layer, dropdownId, proposedLayer) {  
+  const dropdown = document.getElementById(dropdownId);
+
+  // Get unique route values from the layer
+  const routes = new Set();    
+  const result = await layer.queryFeatures({
+    where: "1=1",
+    outFields: ["Route"],
+    returnGeometry:false
+  });
+
+  result.features.forEach(feature => {
+    const route = feature.attributes["Route"];
+    routes.add(route);
+  })
+
+  // Sort routes
+  const sortedRoutes = Array.from(routes).sort((a, b) =>
+      String(a).localeCompare(String(b), undefined, { numeric: true })
+  );
+
+  // Populate dropdown
+  sortedRoutes.forEach(route => {
+      const option = document.createElement("option");
+      option.value = route;
+      option.textContent = route;
+      dropdown.appendChild(option);
+  });
+
+  // Apply filter when dropdown changes
+  dropdown.addEventListener("change", function(e) {
+      const selectedRoute = e.target.value;
+      layer.definitionExpression = `Route = '${selectedRoute}'`;
+      layer.renderer = routeRenderer.cube;
+      layer.labelingInfo = routeLabel.cube;
+      try {
+        proposedLayer.definitionExpression = `Route = '${selectedRoute}'`;
+        proposedLayer.renderer = routeRenderer.prt;
+        proposedLayer.labelingInfo = routeLabel.prt;
+      } catch {
+        proposedLayer.visible = false;
+      }
+  });
+}
+
+setupRouteFilter(CBEA, "filterCurrent", Current);
+setupRouteFilter(CBEB, "filterProposed", Proposed);
+
+// Listener for route filtering
+const routeRadio = document.getElementById("routeSelect");
+const routeDiv = document.getElementById("routeFilterDisplay");
+const corridorRadio = document.getElementById("corridorSelect");
+const corridorDiv = document.getElementById("corridorFilterDisplay");
+
+routeRadio.addEventListener("change", () => {
+  startLoadingScreen();
+
+  // Unhide route display
+  routeDiv.style.display = routeRadio.checked ? "block" : "none";
+  routeDiv.querySelectorAll("select").forEach(select => {
+    select.selectedIndex = 0;
+    select.dispatchEvent(new Event("change"));
+  });
+
+  // Hide corridor display
+  corridorRadio.checked = !routeRadio.checked;
+  corridorDiv.style.display = !routeRadio.checked ? "block" : "none";
+
+  Promise.all(
+  layers.map(layer =>
+      view.whenLayerView(layer).then(layerView =>
+        reactiveUtils.whenOnce(() => !layerView.updating)
+      )
+    )
+  ).then(() => {
+    hideLoadingScreen();
+  });
+});
+
+corridorRadio.addEventListener("change", () => {
+  startLoadingScreen();
+
+  // Unhide route display
+  corridorDiv.style.display = corridorRadio.checked ? "block" : "none";
+  corridorDiv.querySelectorAll("select").forEach(select => {
+    select.selectedIndex = 0;
+    select.dispatchEvent(new Event("change"));
+  });
+  applyCorridorStyling();
+  
+  // Hide corridor display
+  routeRadio.checked = !corridorRadio.checked;
+  routeDiv.style.display = !corridorRadio.checked ? "block" : "none";
+  
+  Promise.all(
+  layers.map(layer =>
+      view.whenLayerView(layer).then(layerView =>
+        reactiveUtils.whenOnce(() => !layerView.updating)
+      )
+    )
+  ).then(() => {
+    hideLoadingScreen();
+  });
+});
+
 corridorFilter.addEventListener("change", (event) => {
   startLoadingScreen();
   const selectedCorridor = event.target.value;
@@ -231,19 +346,9 @@ corridorFilter.addEventListener("change", (event) => {
     if (selectedCorridor === "ALL") {
             layer.definitionExpression = null;
             applyCorridorStyling();
-            try {
-              layer.labelingInfo[0].deconflictionStrategy = "static";
-            } catch (error) {
-              console.log(error.message);
-            }
         } else {
             layer.definitionExpression = `Owner = ${selectedCorridor}`;
             applyRouteStyling();
-            try {
-              layer.labelingInfo[0].deconflictionStrategy = "none";
-            } catch (error) {
-              console.log(error.message);
-            }
         }
     });
   Promise.all(
@@ -256,47 +361,3 @@ corridorFilter.addEventListener("change", (event) => {
     hideLoadingScreen();
   });
 });
-
-// Set up for route filtering
-
-// Function to populate and apply route filters
-async function setupRouteFilter(layer, routeField, dropdownId) {  
-  const dropdown = document.getElementById(dropdownId);
-  // Get unique route values from the layer
-  const routes = new Set();    
-  const result = await layer.queryFeatures({
-    where: "1=1",
-    outFields: [routeField],
-    returnGeometry:false
-  });
-
-  result.features.forEach(feature => {
-    const route = feature.attributes[routeField];
-    routes.add(route);
-  })
-
-  // Populate dropdown
-  routes.forEach(route => {
-      const option = document.createElement("option");
-      option.value = route;
-      option.textContent = route;
-      dropdown.appendChild(option);
-  });
-
-  // Apply filter when dropdown changes
-  dropdown.addEventListener("change", function(e) {
-      const selectedRoute = e.target.value;
-      if (selectedRoute === "all") {
-        layer.definitionExpression = null
-      } else {
-        layer.definitionExpression = `${routeField} = '${selectedRoute}'`
-      }
-      
-  });
-
-}
-
-setupRouteFilter(CBEA, "Route", "filterCBEA");
-setupRouteFilter(CBEB, "Route", "filterCBEB");
-setupRouteFilter(Current, "route_short_name", "filterCurrent");
-setupRouteFilter(Proposed, "route_short_name", "filterBLR");

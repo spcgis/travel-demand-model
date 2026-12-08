@@ -348,12 +348,12 @@ const sortedRoutes = Array.from(routes).sort((a, b) => {
       layer.definitionExpression = `Route = '${selectedRoute}'`;
       layer.renderer = routeRenderer.cube;
       layer.labelingInfo = routeLabel.cube;
-      stopLayer.definitionExpression = `Route_Name LIKE '%${selectedRoute}%'`;
+      stopLayer.definitionExpression = `Route_Name LIKE '%''${selectedRoute}''%'`;
       try {
         gtfsLayer.definitionExpression = `Route = '${selectedRoute}'`;
         gtfsLayer.renderer = routeRenderer.prt;
         gtfsLayer.labelingInfo = routeLabel.prt;
-        gtfsStop.definitionExpression = `routes LIKE '%${selectedRoute.replace("PAAC","")}%'`;
+        gtfsStop.definitionExpression = `routes LIKE '%''${selectedRoute.replace("PAAC","")}''%'`;
       } catch {
         gtfsLayer.visible = false;
         gtfsStop.visible = false;

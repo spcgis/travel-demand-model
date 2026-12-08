@@ -9,7 +9,9 @@ export const featureURLS = {
   "EAStops": baseURL + "4",
   "currentStops":baseURL + "5",
   "EBStops": baseURL + "6",
-  "proposedStops": baseURL + "7"
+  "proposedStops": baseURL + "7",
+  "cubeLink": "https://services3.arcgis.com/MV5wh5WkCMqlwISp/arcgis/rest/services/TDM_Validation/FeatureServer/0",
+  "cubeNode": "https://services3.arcgis.com/MV5wh5WkCMqlwISp/arcgis/rest/services/TDM_Validation/FeatureServer/1"
 }
 
 const zoneOutline = { color: [0, 0, 0], width: 0.25 } // Black outline
@@ -38,7 +40,7 @@ export const routeRenderer = {
         type: "simple",
         symbol: {
             type: "simple-line",
-            color: [9, 0, 136, 0.7],
+            color: [0, 0, 0, 0.7],
             width: 2,
             style: "solid"
         }
@@ -67,7 +69,7 @@ export const routeLabel = {
       {
         symbol: {
           type: "text",
-          color: [9, 0, 136, 0.7],
+          color: [0, 0, 0, 0.7],
           haloColor: "white",
           haloSize: 1
         },
@@ -86,22 +88,30 @@ export const stopRenderer = {
     cube: {
         type: "simple",
         symbol: {
-            type: "simple-line",
+            type: "simple-marker",
             color: [0, 0, 0, 0.7], // black
-            width: 2,
-            style: "solid"
+            size: 4,
+            outline: {
+                color: [255, 255, 255, 0],
+                width: 0
+            },
+            style: "circle"
         }
     },
     prt: {
         type: "simple",
         symbol: {
-            type: "simple-line",
-            color: [139, 64, 0, 0.7], //orange
-            width: 2,
-            style: "solid"
+            type: "simple-marker",
+            color: [247, 193, 0, 0.7], // bright yellow
+            size: 4,
+            outline: {
+                color: [255, 255, 255, 0],
+                width: 0
+            },
+            style: "circle"
         }
     }
-}
+};
 
 // Corridor renderer 
 export const corridorRenderer = {  
@@ -472,7 +482,18 @@ export const popupTemplate = {
         }]
       },
  cube_stop_before: {
-    title: "Node {N} - Before"
+    title: "Node {N} - Before",
+    content: [
+        {
+            type: "fields",
+            fieldInfos: [
+                {
+                    fieldName: "Route_Name",
+                    label: "Routes"
+                }
+            ]
+        }
+    ]
  },
  cube_after: {
     title: "{Route} - CBEB",
@@ -501,7 +522,18 @@ export const popupTemplate = {
         }]
       },
  cube_stop_after: {
-    title: "Node {N} - After"
+    title: "Node {N} - After",
+    content: [
+        {
+            type: "fields",
+            fieldInfos: [
+                {
+                    fieldName: "Route_Name",
+                    label: "Routes"
+                }
+            ]
+        }
+    ]
   },
   prt_before: {
     title: "{route_short_name} - Feb. 2026",
@@ -528,6 +560,10 @@ export const popupTemplate = {
                 {
                     fieldName: "stop_name",
                     label: "Stop Name"
+                },
+                {
+                    fieldName: "routes",
+                    label: "Routes"
                 }
             ]
         }
@@ -558,9 +594,77 @@ export const popupTemplate = {
                 {
                     fieldName: "stop_name",
                     label: "Stop Name"
+                },
+                {
+                    fieldName: "routes",
+                    label: "Routes"
                 }
             ]
         }
     ]
   }
+}
+
+export const cubeRenderer = {
+  type: "unique-value",
+  valueExpression: `
+    var value = Text($feature.CAPCLASS);
+    return Mid(value, 1, 1);
+  `,
+  valueExpressionTitle: "Functional Class",
+  uniqueValueInfos: [
+    {
+    value: "1",
+    symbol: {
+      type: "simple-line",
+      color: [228, 26, 28, 0.7], 
+      width: 4
+    },
+    label: "Freeway"
+  },
+  {
+    value: "2",
+    symbol: {
+      type: "simple-line",
+      color: [255, 234, 0, 0.7], 
+      width: 3
+    },
+    label: "Expressway"
+  },
+  {
+    value: "3",
+    symbol: {
+      type: "simple-line",
+      color: [51, 51, 255, 0.7], 
+      width: 2
+    },
+    label: "Principal Arterial"
+  },
+  {
+    value: "4",
+    symbol: {
+      type: "simple-line",
+      color: [31, 81, 255, 0.7], 
+      width: 2
+    },
+    label: "Other Arterial / Collector"
+  },
+  {
+    value: "5",
+    symbol: {
+      type: "simple-line",
+      color: [255, 0, 255, 0.7],
+      width: 1
+    },
+    label: "Centroid Connector"
+  },
+  {
+    value: "6",
+    symbol: {
+      type: "simple-line",
+      color: [51, 255, 51, 0.7],
+      width: 1
+    },
+    label: "Ramp"
+  }]
 }
